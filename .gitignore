@@ -1,4 +1,9 @@
 nora/
 data/
 *.zip
+*.nii
+*.nii.gz
+*.dcm
+.env
+.venv/
 __pycache__/
