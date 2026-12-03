@@ -1,3 +1,8 @@
-# Reader instructions
+# MRI lesion reading
 
-Use the FLAIR volume as the primary image. Inspect all slices and other available sequences where useful; different sequences may not share a grid. Place a point at the centre of each suspected lesion. Give each point a unique identifier within the case and a short descriptive note, e.g. `L01 | periventricular | probable`. Save the points and record any overall notes in the reading form. If no lesion is suspected, explicitly record this and complete the case. Do not consult reference masks or other readers' annotations.
+1. Connect to the VPN, open the supplied NORA link and log in.
+2. Open your assigned reading. Review the T1 and any available T2/FLAIR images.
+3. Click the centre of each suspected lesion with the point tool. Add a short note to the marker if needed.
+4. Save and complete the case, even if there are no lesions. Move to the next case.
+
+Mark each lesion once, not separately on each sequence. Do not use segmentation tools or consult other readers' results.
