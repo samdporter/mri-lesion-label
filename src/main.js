@@ -79,7 +79,7 @@ async function save(complete=false){
   if(!state)return;
   if(!dirty&&!complete)return;
   const result=await api(base(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:state.revision,points:state.points,completed:complete||state.completed})});
-  state=result;dirty=false;cases[index].completed=result.completed;updateProgress();status('Saved');
+  state.revision=result.revision;state.completed=result.completed;dirty=false;cases[index].completed=result.completed;updateProgress();status('Saved');
 }
 async function loadCase(i){
   ready=false;controls();
@@ -114,7 +114,7 @@ $('logout').onclick=()=>run(async()=>{
   location.href='/login';
 });
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
-await run(async()=>{
+run(async()=>{
   const me=await api('/api/session');csrf=me.csrf;$('reader').textContent=me.reader;
   cases=await api('/api/cases');
   if(!cases.length){status('No MRI cases available.');return;}
