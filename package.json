@@ -1,0 +1,14 @@
+{
+  "name": "mri-lesion-reader",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@niivue/niivue": "1.0.0-rc.253"
+  },
+  "devDependencies": {
+    "vite": "6.1.0"
+  }
+}

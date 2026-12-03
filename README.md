@@ -1,56 +1,50 @@
 # MRI lesion labelling
 
-A shared NORA viewer for clinicians to mark suspected MRI lesions and add notes.
+A small, self-hosted NiiVue viewer. Clinicians inspect MRI, mark lesions and add notes. Annotations are saved independently for each reader.
 
-## Getting started
+## Try it on a Mac or Linux
 
-On the server, with Docker, Git and jq installed:
+Requires Python 3.10+ and Node.js 20+.
 
 ```bash
 git clone https://github.com/samdporter/nora-mri-test.git
 cd nora-mri-test
-bash install-nora.sh
-cd nora
-./dpxcontrol docker build
-./dpxcontrol start
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+npm install
+npm run build
+python demo_data.py
+python app.py add-reader reader1
+python app.py serve
 ```
 
-Review the generated configuration before building. Open the server on port 81 for initial testing.
+Open http://localhost:8000 and log in with the password you entered. Add a second reader with `python app.py add-reader reader2`.
 
-[Official NORA installation guide](https://reisertm.github.io/noradoc/chapters/installation-and-administration/nora-inside-a-docker.html)
-
-## MRI data
+## Your MRI data
 
 ```text
-reader/
+data/reader/
   CASE001/baseline/
     T1.nii.gz
     T2.nii.gz       # optional
     FLAIR.nii.gz    # optional
-model/
-  CASE001/baseline/
-    model_seg.nii.gz
 ```
 
-All images and masks should be on the T1 grid. Keep model masks in separate restricted storage, inaccessible to clinicians and the reader service.
+Use registered images on the T1 voxel grid. Keep model masks in a separate restricted directory; never give the web service access to them. The demo generates synthetic images and hidden reference masks, not clinical MRI.
 
-For a quick test, [download example MRI data](https://data.mendeley.com/datasets/8bctsm8jz7/1) and run `python3 prepare_data.py archive.zip`. Import T1 only until the optional sequences have been registered. The supplied masks are expert annotations, not model predictions.
+For real example MRI, [download the MS dataset](https://data.mendeley.com/datasets/8bctsm8jz7/1). Run `python prepare_data.py archive.zip --output ms-data --t1-only` then `python app.py --data ms-data/reader serve`. The masks are expert labels, not model outputs. Dataset: [Ali M Muslim (2022), CC BY 4.0](https://doi.org/10.17632/8bctsm8jz7.1).
 
-## Set up a reading
+## On SGE
 
-1. Import the reader images into NORA.
-2. Create individual clinician accounts and an independent, blinded reading.
-3. Enable point annotations, notes and case completion.
-4. Share the internal HTTPS URL over VPN.
+Run on an approved persistent server, with the SQLite state on local persistent storage, behind an internal HTTPS reverse proxy accessible over VPN.
 
-[Reading Tool guide](https://reisertm.github.io/noradoc/chapters/annotation-and-reading-tools/reading-tool.html)
+```bash
+python app.py --data /path/to/reader --state /path/to/state serve --https
+```
 
-## For clinicians
+Use the same state directory when adding readers or exporting. Export results with `python app.py --state /path/to/state export > results.json`.
 
-Log in, review the MRI, click each suspected lesion, add a note and move to the next case.
+[Reader instructions](reader-instructions.md) · [Pre-launch checks](acceptance-test.md) · [NiiVue source](https://github.com/niivue/mono)
 
-[Reader instructions](reader-instructions.md) · [Pre-launch checks](acceptance-test.md)
-
-**Before clinical use:** agree persistent hosting with the SGE administrators, change default credentials and verify reader isolation, notes and exports. The live NORA workflow is not yet tested.
-
-Example data: Ali M Muslim (2022), [Mendeley Data](https://doi.org/10.17632/8bctsm8jz7.1), CC BY 4.0.
+Development pilot; not yet validated in the browser or on SGE.

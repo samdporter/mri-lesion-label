@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MRI lesion labelling</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header><strong>MRI lesion labelling</strong><span id="progress">Loading cases…</span><span id="reader"></span><button id="logout">Log out</button></header>
+<main>
+<section class="images">
+<div class="toolbar"><div id="sequences"></div><span id="case-id"></span></div>
+<div class="canvas-wrap"><canvas id="viewer"></canvas></div>
+<div class="hint">Scroll to change slices. Click the centre of a suspected lesion, then select Mark lesion.</div>
+</section>
+<aside>
+<div class="aside-title"><h2>Lesions</h2><button id="add" class="primary" disabled>Mark lesion</button></div>
+<div id="lesions"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<div class="navigation"><button id="previous" disabled>Previous</button><button id="save" disabled>Save</button><button id="next" class="primary" disabled>Save and next</button></div>
+</aside>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
