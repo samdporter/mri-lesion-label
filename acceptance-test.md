@@ -1,17 +1,14 @@
-# NORA pilot acceptance test
+# Before inviting clinicians
 
-- [ ] Two different users can open the same shared server URL on separate machines.
-- [ ] Each user sees the same three MRI cases, but not the reference masks.
-- [ ] Axial, coronal and sagittal FLAIR views are available.
-- [ ] Reader A places two points on different slices and names them with distinct notes.
-- [ ] Reader A saves, reloads and confirms both points and notes persist.
-- [ ] Reader B opens the same case and cannot see Reader A's points in independent mode.
-- [ ] Reader B creates a different point and saves; Reader A's work is unchanged.
-- [ ] Both readers can record a negative case and mark a case complete.
-- [ ] Progress survives logout/login.
-- [ ] Admin can export reader ID, case ID, lesion ID, 3D coordinates and notes for all points (CSV plus native annotation files if required).
-- [ ] Confirm exported coordinates against an identifiable voxel in the source image using its NIfTI affine; document units, axis convention and origin.
-- [ ] Confirm notes are linked to individual markers rather than just the whole case.
-- [ ] Reference masks can be opened separately by the administrator after reading.
+- [ ] Two non-admin readers can connect over VPN to the same approved HTTPS URL.
+- [ ] T1 loads automatically; registered T2/FLAIR are available if present, and a T1-only case works.
+- [ ] The clinician view presents a simple point-and-note workflow without unnecessary controls; missing sequences do not block progress.
+- [ ] Place a point on one sequence and verify its anatomical location on the others.
+- [ ] Create two lesions with distinct notes. Save, log out and reopen; both persist.
+- [ ] Reader B cannot see or change reader A's points, including through other project views and direct URLs/API requests.
+- [ ] Neither reader can retrieve model masks or restricted reference files via the UI, URLs, API or filesystem. Model storage is not mounted into the clinician service.
+- [ ] A case with zero lesions can be completed and distinguished from an unread case.
+- [ ] Administrator exports reader ID, case ID, each point and its note, and case completion; check a known voxel against its T1 affine and document coordinate convention.
+- [ ] Restart service and verify saved annotations and reading progress survive; verify backup and restore.
 
-Record actual results, NORA version/commit, configuration and any problems. All unchecked items are unverified.
+Record NORA version, configuration and pass/fail. All items are unverified until run against the actual service. Do not invite clinicians before passing the relevant checks.
