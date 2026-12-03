@@ -1,69 +1,75 @@
-# NORA MRI lesion labelling pilot
+# MRI lesion reading with NORA
 
-Native NORA, not a replacement viewer. Three real MS MRI cases by default, with T1, T2, FLAIR and separate consensus lesion masks. Two independent test readers. For research evaluation only.
+One internal URL, individual clinicians, native NORA. No custom viewer, AI inference or additional application.
 
-## 1. Install NORA on a Linux server
+## 1. Start NORA
 
-Prerequisites: Git, Docker, jq, access to the NORA source repository and any required NORA licence. The upstream installer is interactive. Run on an internal Linux host, not GitHub Pages. On Debian/Ubuntu, the upstream guide uses `sudo apt-get install docker.io git jq`.
+Use an approved persistent Linux host on the SGE network with access to the shared filesystem. Do not run the web service as an ordinary scheduled job or on a login node without permission. Ask infrastructure to provide an internal HTTPS URL accessible over VPN and persistent storage for NORA's database and annotations.
+
+With Git, Docker, jq and authorised access to NORA's upstream source:
 
 ```bash
+git clone https://github.com/samdporter/nora-mri-test.git
+cd nora-mri-test
 bash install-nora.sh
-```
-
-This clones the actual NORA source from https://bitbucket.org/reisert/dpx.git and invokes `./install`. Use `NORA_REPO` to set your authorised clone URL if needed. Review `nora/conf/main.conf`, particularly DPXUSER and DPXGROUP; then:
-
-```bash
 cd nora
 ./dpxcontrol docker build
 ./dpxcontrol start
 ./dpxcontrol status
 ```
 
-Upstream documents `http://localhost:81` and initial login `root` / `dpxuser`. Change the initial password before allowing other users to access it. On a trusted internal network use `http://<server-hostname>:81` if the service is listening on that interface and the firewall allows it. Configure HTTPS and institutional access controls before using sensitive data. Do not publish the default installation to the internet. For startup errors see `nora/var/syslogs/` and the upstream install guide.
+Review conf/main.conf before building. The documented initial local URL is http://localhost:81. Change the upstream default credentials before network access. Use NORA's own accounts or institutional LDAP; no shared clinician account. No PACS or SGE processing integration is required for reading precomputed NIfTI files.
 
-Official instructions: https://reisertm.github.io/noradoc/chapters/installation-and-administration/nora-inside-a-docker.html
+[Official installation](https://reisertm.github.io/noradoc/chapters/installation-and-administration/nora-inside-a-docker.html)
 
-## 2. Prepare real labelled MRI data
+## 2. Prepare data on SGE
 
-Download the original ZIP (711 MB) from https://data.mendeley.com/datasets/8bctsm8jz7/1 and run from this repository:
+Use separate access-controlled directories (these paths are examples, not actual institutional paths):
+
+```
+/shared/mri-reader/
+  CASE001/baseline/T1.nii.gz
+  CASE001/baseline/T2.nii.gz       # optional
+  CASE001/baseline/FLAIR.nii.gz    # optional
+  CASE002/baseline/T1.nii.gz
+/restricted/mri-model/
+  CASE001/baseline/model_seg.nii.gz
+  CASE002/baseline/model_seg.nii.gz
+```
+
+T1 is the reference space. For simplicity, resample already registered optional sequences to the T1 voxel grid upstream if needed. Model masks must also be on that grid (nearest-neighbour resampling if needed). Geometry checks do not prove anatomical registration. Use pseudonymous case IDs.
+
+The model directory must not be imported, mounted into the clinician-serving container, or accessible to reader accounts. Keep reader annotations in NORA's persistent storage. The MRI input is read-only to clinicians.
+
+Optional preflight (run as a researcher with access to both directories):
 
 ```bash
-python3 prepare_data.py /path/to/downloaded.zip
+python3 -m pip install -r requirements.txt
+python3 validate_data.py /shared/mri-reader --model-root /restricted/mri-model
 ```
 
-Select other patients with `--patients 4 5 6`. Python standard library only. The script extracts six volumes per patient, compresses them without altering image geometry, and does not extract clinical metadata.
+The validator checks required T1, allowed image filenames, finite invertible affines, common grid and one model mask per case. It does not register images, verify access permissions or modify any files.
 
-```
-data/
-  reader/MS001/baseline/{T1,T2,FLAIR}.nii.gz
-  reference/MS001/baseline/{T1,T2,FLAIR}_lesion_mask.nii.gz
-  ...
-```
+### Small public-data pilot
 
-MRI sequences may have different acquisition grids; do not assume co-registration. Use FLAIR as the primary reading image and its corresponding mask as the reference. No patient data are bundled in this repository. The original archive is larger than the selected subset.
+Download https://data.mendeley.com/datasets/8bctsm8jz7/1 and run `python3 prepare_data.py /path/to/archive.zip`. This extracts three subjects to data/reader and expert masks to data/reference. These masks are NOT model predictions. Source sequences are not assumed registered: for a simple initial T1-only trial import only the T1 files. For multimodal testing register/resample the other sequences first; do not import mismatched grids. No MRI data are committed.
 
-Data attribution: Ali M Muslim (2022), Brain MRI Dataset of Multiple Sclerosis with Consensus Manual Lesion Segmentation and Patient Meta Information, Mendeley Data V1, https://doi.org/10.17632/8bctsm8jz7.1 (CC BY 4.0). Dataset paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC9043670/. Changes: selected cases, renamed and losslessly gzip-compressed NIfTI files; no voxel modifications.
+Data: Ali M Muslim (2022), Brain MRI Dataset of Multiple Sclerosis with Consensus Manual Lesion Segmentation and Patient Meta Information, [Mendeley Data V1](https://doi.org/10.17632/8bctsm8jz7.1), CC BY 4.0. Selected, renamed and gzip-compressed without voxel changes.
 
-## 3. Import into native NORA
+## 3. Configure NORA once (administrator)
 
-Create a test project `MRI_LESION_PILOT` and three subjects MS001–MS003, each with a baseline study. In the web UI select each subject/study, drag the three files from its `data/reader` folder into NORA and upload. Do not upload `data/reference` to the reader project. An administrator can inspect the reference masks separately after readers finish.
+1. Create one clinician project and import only the approved reader images (one subject/study per case). Keep the model files completely outside the NORA reader project.
+2. Create individual reader accounts and assign only this project and reading.
+3. Open the Reading Tool (R) and create one independent, blinded reading. Use the installed version's reading_template and Form Designer. Configure the viewer/autoloaders to show T1 by default and registered T2/FLAIR when present. Missing optional sequences must not block reading. Keep the point annotation tool visible, restrict the patient table, and avoid extra questionnaires, processing controls and segmentation tools where supported.
+4. Use reading-associated point annotations, not a shared patient-level pointset. Verify independent saving and export. Use the native per-point name as a short free-text note for the pilot; a dedicated marker comment field is not confirmed. Include a completion action even for cases with no lesions.
+5. Run acceptance-test.md with two non-admin accounts before inviting clinicians. Share the internal URL and reader-instructions.md only.
 
-For a backend import, the documented default storage structure is `<pid>/<sid>`. Check the project settings and actual data root first, copy the contents of `data/reader/` into the project directory and register them with `nora -p MRI_LESION_PILOT /actual/data/root/MRI_LESION_PILOT`. Run this on the backend where the `nora` CLI is available.
+[Reading Tool](https://reisertm.github.io/noradoc/chapters/annotation-and-reading-tools/reading-tool.html) · [Marker Tool](https://reisertm.github.io/noradoc/chapters/annotation-and-reading-tools/marker-tool.html) · [Manual import](https://reisertm.github.io/noradoc/chapters/data-import/manual-import.html)
 
-Docs: https://reisertm.github.io/noradoc/chapters/data-import/manual-import.html and https://reisertm.github.io/noradoc/chapters/data-import/create-project-from-existing-data.html
+## 4. Export
 
-## 4. Configure the native reading workflow
+An authorised reading administrator exports the native reading results and point annotations. Preserve case ID, reader ID, lesion ID, physical coordinates, note and case completion (including zero lesions). Verify coordinate convention against the T1 affine before comparing with hidden model masks. No evaluation code or custom database is needed for the initial pilot.
 
-Create two separate non-admin users, e.g. reader_a and reader_b, grant access to the test project, and create a reading via the R toolbar. Select independent/individual mode and blind readers to previous results; use the installation's own reading template and form designer rather than assuming an undocumented JSON schema. Configure a FLAIR autoloader, point annotation, a case-level notes text field and a completion workflow. Use the instructions in `reader-instructions.md`.
+## Status
 
-Open the Marker Tool (wrench menu), select New+ > pointset, activate the pen and click suspected lesions. Rename each point in the list (use a short lesion ID and note as the point name for this initial pilot). Save the pointset. Verify that the reading captures the annotations independently for each reader, rather than writing to a shared patient annotation file; if not, stop and adjust the native reading configuration before proceeding. Dedicated free-text per marker beyond its name is not confirmed.
-
-Docs: https://reisertm.github.io/noradoc/chapters/annotation-and-reading-tools/marker-tool.html and https://reisertm.github.io/noradoc/chapters/annotation-and-reading-tools/reading-tool.html
-
-## 5. Acceptance test
-
-Use `acceptance-test.md`. Do not treat a successful installation alone as validation of independent annotation and export.
-
-## Verification status
-
-The data extraction script has a local synthetic ZIP unit test. No NORA server or actual dataset download was possible in the authoring environment. Source access, NORA licensing, exact reading form configuration, marker-specific notes and coordinate export remain to be tested on the real NORA instance.
+NORA installation, real dataset, reader-specific point persistence, optional sequence autoloading, interface configuration and export remain to be tested on the installed instance. No unverified NORA configuration JSON is supplied. The VPN route, HTTPS, access controls, backup and service hosting need local approval. The repository is public: do not commit data, credentials or local server configuration.
