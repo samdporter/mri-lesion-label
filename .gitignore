@@ -1,0 +1,4 @@
+nora/
+data/
+*.zip
+__pycache__/
