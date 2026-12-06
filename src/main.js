@@ -68,8 +68,9 @@ async function refreshMarkers(){
       if(!response.ok)throw Error('Annotations saved, but marker display failed.');
       file=new File([await response.blob()],'markers.nii.gz',{type:'application/octet-stream'});
     }
-    await nv.loadDrawing(file);
+    const loaded=await nv.loadDrawing(file);
     nv.drawIsEnabled=false;
+    if(loaded===false)throw Error('Annotations saved, but marker display failed.');
   }
   if(mm.every(Number.isFinite)&&mm.length===3)nv.setCrosshairPos(mm);
 }
