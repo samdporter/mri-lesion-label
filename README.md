@@ -6,6 +6,8 @@ A browser-based tool for clinicians to mark suspected MRI lesions and add notes,
 
 Three real MRI cases from [UPenn-GBM](https://doi.org/10.7937/TCIA.709X-DN49) (CC BY 4.0). No login required. Annotations stay in your browser.
 
+The public demo uses the `Deploy public MRI demo` workflow. In Settings → Pages, select **GitHub Actions**, not branch deployment; publishing the source files directly will break the viewer.
+
 ## Run locally
 
 Requires Python 3.10+ and Node.js 20+.
