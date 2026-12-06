@@ -21,6 +21,16 @@
 <div class="navigation"><button id="previous" disabled>Previous</button><button id="save" disabled>Save</button><button id="next" class="primary" disabled>Save and next</button></div>
 </aside>
 </main>
+<dialog id="completion" aria-labelledby="completion-title">
+  <div class="completion-check" aria-hidden="true">&#10003;</div>
+  <h1 id="completion-title">Thank you</h1>
+  <p id="completion-message">You have completed all cases. Your annotations have been saved.</p>
+  <p>You can now close this page.</p>
+  <div class="completion-actions">
+    <button id="review-completed" autofocus>Review annotations</button>
+    <button id="finish-logout" class="primary" hidden>Log out</button>
+  </div>
+</dialog>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
