@@ -2,7 +2,7 @@
 export const DEMO_KEY='mri-lesion-upenn-v1';
 let casesPromise;
 function cases(){
-  if(!casesPromise)casesPromise=fetch(new URL('demo/cases.json',document.baseURI))
+  if(!casesPromise)casesPromise=fetch(new URL(import.meta.env.BASE_URL+'demo/cases.json',document.baseURI))
     .then(r=>{if(!r.ok)throw Error('Demo case list unavailable');return r.json();});
   return casesPromise;
 }
