@@ -31,6 +31,17 @@
     <button id="finish-logout" class="primary" hidden>Log out</button>
   </div>
 </dialog>
+<script>
+  // Report a failed bundle load instead of leaving an inert loading screen.
+  window.addEventListener('error', function(event) {
+    if (event.target && (event.target.tagName === 'SCRIPT' || event.target.tagName === 'LINK') && !window.readerStarted) {
+      document.getElementById('progress').textContent = 'Application failed to load. Reload the page.';
+    }
+  }, true);
+  setTimeout(function() {
+    if (!window.readerStarted) document.getElementById('progress').textContent = 'Application did not start. Reload the page.';
+  }, 15000);
+</script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
