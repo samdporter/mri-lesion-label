@@ -78,7 +78,7 @@ async function loadSequence(name,keepLocation=false){
   const mm=keepLocation?currentMM():null;
   ready=false;controls();
   nv.closeDrawing();
-  await nv.loadVolumes([{url:demo?new URL('demo/'+cases[index].id+'/baseline/'+name+'.nii.gz',document.baseURI).href:base()+'/images/'+name+'.nii.gz',name:name+'.nii.gz',colormap:'gray'}]);
+  await nv.loadVolumes([{url:demo?new URL(import.meta.env.BASE_URL+'demo/'+cases[index].id+'/baseline/'+name+'.nii.gz',document.baseURI).href:base()+'/images/'+name+'.nii.gz',name:name+'.nii.gz',colormap:'gray'}]);
   if(mm&&mm.length===3&&mm.every(Number.isFinite))nv.setCrosshairPos(mm);
   sequence=name;
   await refreshMarkers();
@@ -139,6 +139,7 @@ $('logout').onclick=()=>run(async()=>{
 });
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 run(async()=>{
+  window.readerStarted=true;
   const me=await api('/api/session');csrf=me.csrf;$('reader').textContent=me.reader;
   if(demo){
     $('logout').hidden=true;
@@ -147,7 +148,7 @@ run(async()=>{
     const reset=document.createElement('button');reset.textContent='Reset demo';
     reset.onclick=()=>{if(confirm('Clear all demo annotations on this browser?')){localStorage.removeItem(DEMO_KEY);dirty=false;location.reload();}};
     badge.after(reset);
-    const source=document.createElement('a');source.href='./data-source.html';source.target='_blank';source.rel='noopener';source.textContent='UPenn-GBM · data terms';source.style.cssText='color:#244c6c;font-size:12px';
+    const source=document.createElement('a');source.href=new URL(import.meta.env.BASE_URL+'data-source.html',document.baseURI).href;source.target='_blank';source.rel='noopener';source.textContent='UPenn-GBM · data terms';source.style.cssText='color:#244c6c;font-size:12px';
     const terms=document.createElement('span');terms.style.cssText='font-size:12px;color:#52606d';terms.textContent='Use requires TCIA attribution and no re-identification. ';
     terms.append(source);$('status').after(terms);
   }
