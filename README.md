@@ -2,6 +2,10 @@
 
 A small, self-hosted NiiVue viewer. Clinicians inspect MRI, mark lesions and add notes. Annotations are saved independently for each reader.
 
+## Online demo
+
+[Open the GitHub Pages demo](https://samdporter.github.io/nora-mri-test/). Synthetic images only; annotations stay in your browser. No login or TRE connection.
+
 ## Try it on a Mac or Linux
 
 Requires Python 3.10+ and Node.js 20+.
