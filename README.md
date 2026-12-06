@@ -4,15 +4,15 @@ A small, self-hosted NiiVue viewer. Clinicians inspect MRI, mark lesions and add
 
 ## Online demo
 
-[Open the GitHub Pages demo](https://samdporter.github.io/nora-mri-test/). Three public UPenn-GBM MRI cases ([data source and terms](https://samdporter.github.io/nora-mri-test/data-source.html), CC BY 4.0). Annotations stay in your browser; no login or TRE connection.
+Open the deployed demo from the repository's Pages or Actions tab. Three public UPenn-GBM MRI cases (CC BY 4.0; data source and terms in the demo). Annotations stay in your browser; no login or TRE connection.
 
 ## Try it on a Mac or Linux
 
 Requires Python 3.10+ and Node.js 20+.
 
 ```bash
-git clone https://github.com/samdporter/nora-mri-test.git
-cd nora-mri-test
+git clone <repository-url> mri-lesion-reader
+cd mri-lesion-reader
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
