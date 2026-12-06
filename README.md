@@ -1,18 +1,18 @@
-# MRI lesion labelling
+# MRI Lesion Label
 
-A small, self-hosted NiiVue viewer. Clinicians inspect MRI, mark lesions and add notes. Annotations are saved independently for each reader.
+A browser-based tool for clinicians to mark suspected MRI lesions and add notes, built with [NiiVue](https://github.com/niivue/mono).
 
-## Online demo
+## [Try the online demo](https://samdporter.github.io/mri-lesion-label/)
 
-Open the deployed demo from the repository's Pages or Actions tab. Three public UPenn-GBM MRI cases (CC BY 4.0; data source and terms in the demo). Annotations stay in your browser; no login or TRE connection.
+Three real MRI cases from [UPenn-GBM](https://doi.org/10.7937/TCIA.709X-DN49) (CC BY 4.0). No login required. Annotations stay in your browser.
 
-## Try it on a Mac or Linux
+## Run locally
 
 Requires Python 3.10+ and Node.js 20+.
 
 ```bash
-git clone <repository-url> mri-lesion-reader
-cd mri-lesion-reader
+git clone https://github.com/samdporter/mri-lesion-label.git
+cd mri-lesion-label
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -23,9 +23,9 @@ python app.py add-reader reader1
 python app.py serve
 ```
 
-Open http://localhost:8000 and log in with the password you entered. Add a second reader with `python app.py add-reader reader2`.
+Open [localhost:8000](http://localhost:8000) and log in. The demo script creates three synthetic cases for local testing.
 
-## Your MRI data
+## Your own data
 
 ```text
 data/reader/
@@ -35,20 +35,23 @@ data/reader/
     FLAIR.nii.gz    # optional
 ```
 
-Use registered images on the T1 voxel grid. Keep model masks in a separate restricted directory; never give the web service access to them. The local demo script generates synthetic images and separate reference masks.
+All sequences must be registered to the T1 grid. Keep model segmentations in separate, restricted storage, inaccessible to the web service.
 
-For real example MRI, [download the MS dataset](https://data.mendeley.com/datasets/8bctsm8jz7/1). Run `python prepare_data.py archive.zip --output ms-data --t1-only` then `python app.py --data ms-data/reader serve`. The masks are expert labels, not model outputs. Dataset: [Ali M Muslim (2022), CC BY 4.0](https://doi.org/10.17632/8bctsm8jz7.1).
+## Host within the TRE
 
-## On SGE
-
-Run on an approved persistent server, with the SQLite state on local persistent storage, behind an internal HTTPS reverse proxy accessible over VPN.
+Run on an approved server behind an internal HTTPS reverse proxy, accessible over VPN. Use persistent local storage for annotations.
 
 ```bash
+python app.py --state /path/to/state add-reader clinician1
 python app.py --data /path/to/reader --state /path/to/state serve --https
 ```
 
-Use the same state directory when adding readers or exporting. Export results with `python app.py --state /path/to/state export > results.json`.
+Each clinician has their own account and annotations. To export all readings:
 
-[Reader instructions](reader-instructions.md) · [Pre-launch checks](acceptance-test.md) · [NiiVue source](https://github.com/niivue/mono)
+```bash
+python app.py --state /path/to/state export > results.json
+```
 
-Development pilot; not yet validated in the browser or on SGE.
+[Reader instructions](reader-instructions.md) · [Pre-launch checks](acceptance-test.md)
+
+The TRE deployment and reader isolation must be validated before use with study data.
