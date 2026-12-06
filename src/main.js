@@ -1,6 +1,6 @@
 import NiiVue, { SLICE_TYPE, SHOW_RENDER } from '@niivue/niivue';
 
-import { demoApi, demoMarkers } from './demo.js';
+import { demoApi, demoMarkers, DEMO_KEY } from './demo.js';
 
 const demo = import.meta.env.VITE_DEMO === '1';
 const $ = id => document.getElementById(id);
@@ -62,7 +62,7 @@ async function refreshMarkers(){
   nv.closeDrawing();
   if(state.points.length){
     let file;
-    if(demo)file=demoMarkers(state.points);
+    if(demo)file=demoMarkers(state.points,cases[index]);
     else {
       const response=await fetch(base()+'/markers.nii.gz',{cache:'no-store'});
       if(!response.ok)throw Error('Annotations saved, but marker display failed.');
@@ -127,11 +127,14 @@ run(async()=>{
   const me=await api('/api/session');csrf=me.csrf;$('reader').textContent=me.reader;
   if(demo){
     $('logout').hidden=true;
-    const badge=document.createElement('span');badge.textContent='Synthetic data · saved on this browser only';badge.style.color='#76551b';
+    const badge=document.createElement('span');badge.textContent='Public MRI · saved on this browser only';badge.style.color='#76551b';
     $('reader').replaceWith(badge);
     const reset=document.createElement('button');reset.textContent='Reset demo';
-    reset.onclick=()=>{if(confirm('Clear all demo annotations on this browser?')){localStorage.removeItem('mri-lesion-demo-v1');dirty=false;location.reload();}};
+    reset.onclick=()=>{if(confirm('Clear all demo annotations on this browser?')){localStorage.removeItem(DEMO_KEY);dirty=false;location.reload();}};
     badge.after(reset);
+    const source=document.createElement('a');source.href='./data-source.html';source.target='_blank';source.rel='noopener';source.textContent='UPenn-GBM · data terms';source.style.cssText='color:#244c6c;font-size:12px';
+    const terms=document.createElement('span');terms.style.cssText='font-size:12px;color:#52606d';terms.textContent='Use requires TCIA attribution and no re-identification. ';
+    terms.append(source);$('status').after(terms);
   }
   cases=await api('/api/cases');
   if(!cases.length){status('No MRI cases available.');return;}
