@@ -1,5 +1,8 @@
 import NiiVue, { SLICE_TYPE, SHOW_RENDER } from '@niivue/niivue';
 
+import { demoApi, demoMarkers } from './demo.js';
+
+const demo = import.meta.env.VITE_DEMO === '1';
 const $ = id => document.getElementById(id);
 const nv = new NiiVue({sliceType: SLICE_TYPE.MULTIPLANAR, showRender: SHOW_RENDER.NEVER, isColorbarVisible:false, isDragDropEnabled:false});
 let cases=[], index=0, state=null, sequence='T1', csrf='', busy=false, dirty=false, ready=false;
@@ -15,6 +18,7 @@ function controls() {
   document.querySelectorAll('#sequences button,#lesions button,#lesions textarea').forEach(el=>el.disabled=!active);
 }
 async function api(path, options={}) {
+  if(demo)return demoApi(path,options);
   const response=await fetch(path,{...options,cache:'no-store',headers:{...(options.headers||{}),'X-CSRF-Token':csrf}});
   if(response.status===401){location.href='/login';throw Error('Session expired.');}
   if(!response.ok){let detail;try{detail=(await response.json()).error;}catch{}throw Error(detail||'Request failed ('+response.status+')');}
@@ -57,9 +61,13 @@ async function refreshMarkers(){
   const mm=currentMM();
   nv.closeDrawing();
   if(state.points.length){
-    const response=await fetch(base()+'/markers.nii.gz',{cache:'no-store'});
-    if(!response.ok)throw Error('Annotations saved, but marker display failed.');
-    const file=new File([await response.blob()],'markers.nii.gz',{type:'application/octet-stream'});
+    let file;
+    if(demo)file=demoMarkers(state.points);
+    else {
+      const response=await fetch(base()+'/markers.nii.gz',{cache:'no-store'});
+      if(!response.ok)throw Error('Annotations saved, but marker display failed.');
+      file=new File([await response.blob()],'markers.nii.gz',{type:'application/octet-stream'});
+    }
     await nv.loadDrawing(file);
     nv.drawIsEnabled=false;
   }
@@ -69,7 +77,7 @@ async function loadSequence(name,keepLocation=false){
   const mm=keepLocation?currentMM():null;
   ready=false;controls();
   nv.closeDrawing();
-  await nv.loadVolumes([{url:base()+'/images/'+name+'.nii.gz',name:name+'.nii.gz',colormap:'gray'}]);
+  await nv.loadVolumes([{url:demo?new URL('demo/'+cases[index].id+'/baseline/'+name+'.nii.gz',document.baseURI).href:base()+'/images/'+name+'.nii.gz',name:name+'.nii.gz',colormap:'gray'}]);
   if(mm&&mm.length===3&&mm.every(Number.isFinite))nv.setCrosshairPos(mm);
   sequence=name;
   await refreshMarkers();
@@ -116,6 +124,14 @@ $('logout').onclick=()=>run(async()=>{
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 run(async()=>{
   const me=await api('/api/session');csrf=me.csrf;$('reader').textContent=me.reader;
+  if(demo){
+    $('logout').hidden=true;
+    const badge=document.createElement('span');badge.textContent='Synthetic data · saved on this browser only';badge.style.color='#76551b';
+    $('reader').replaceWith(badge);
+    const reset=document.createElement('button');reset.textContent='Reset demo';
+    reset.onclick=()=>{if(confirm('Clear all demo annotations on this browser?')){localStorage.removeItem('mri-lesion-demo-v1');dirty=false;location.reload();}};
+    badge.after(reset);
+  }
   cases=await api('/api/cases');
   if(!cases.length){status('No MRI cases available.');return;}
   await nv.attachToCanvas($('viewer'));
