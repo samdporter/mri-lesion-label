@@ -90,6 +90,20 @@ async function save(complete=false){
   const result=await api(base(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:state.revision,points:state.points,completed:complete||state.completed})});
   state.revision=result.revision;state.completed=result.completed;dirty=false;cases[index].completed=result.completed;updateProgress();status('Saved');
 }
+function showCompletion(){
+  if(!cases.length || !cases.every(c=>c.completed))return;
+  $('progress').textContent=cases.length+' / '+cases.length+' completed';
+  $('completion-message').textContent=demo
+    ? 'You have completed all '+cases.length+' cases. Your annotations have been saved on this browser.'
+    : 'You have completed all '+cases.length+' cases. Your annotations have been saved.';
+  $('finish-logout').hidden=demo;
+  if(!$('completion').open)$('completion').showModal();
+}
+$('review-completed').onclick=()=>{$('completion').close();updateProgress();};
+$('finish-logout').onclick=()=>run(async()=>{
+  await api('/api/logout',{method:'POST'});
+  location.href='/login';
+});
 async function loadCase(i){
   ready=false;controls();
   index=i;state=await api(base());dirty=false;updateProgress();
@@ -114,8 +128,9 @@ $('save').onclick=()=>run(async()=>{await save(false);status('Saved');});
 $('previous').onclick=()=>run(async()=>{await save(false);await loadCase(index-1);});
 $('next').onclick=()=>run(async()=>{
   await save(true);
+  if(cases.every(c=>c.completed)){showCompletion();return;}
   if(index+1<cases.length)await loadCase(index+1);
-  else status(cases.every(c=>c.completed)?'All cases completed.':'Case saved. Earlier cases remain incomplete.');
+  else await loadCase(cases.findIndex(c=>!c.completed));
 });
 $('logout').onclick=()=>run(async()=>{
   await save(false);
@@ -140,4 +155,5 @@ run(async()=>{
   if(!cases.length){status('No MRI cases available.');return;}
   await nv.attachToCanvas($('viewer'));
   const first=cases.findIndex(c=>!c.completed);await loadCase(first<0?0:first);
+  if(first<0)showCompletion();
 });
